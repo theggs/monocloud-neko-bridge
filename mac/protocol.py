@@ -1,4 +1,4 @@
-"""Audited read-only MonoProxy Dashboard protocol (1.3.0)."""
+"""Read-only MonoProxy Dashboard protocol (1.3.0 and 2.0.1)."""
 import base64
 import json
 import os
@@ -15,16 +15,26 @@ LOCAL_PASSWORD = os.environ.get("MONOPROXY_LOCAL_PASSWORD") or "eec9454dbc233c71
 
 class Client:
     def __init__(self, path=None, timeout=5):
-        self.path = str(path or Path.home() / "MonoProxy/Tmp/db.connect")
+        self.path = path
         self.timeout = timeout
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.settimeout(timeout)
         self.buffer = b""
         self.seq = 2
 
+    def _connect(self):
+        if self.path:
+            self.sock.connect(str(self.path))
+            return
+        home = Path.home()
+        try:
+            self.sock.connect(str(home / "Library/Caches/MonoProxy/Engine/db.connect"))
+        except FileNotFoundError:
+            self.sock.connect(str(home / "MonoProxy/Tmp/db.connect"))
+
     def __enter__(self):
         try:
-            self.sock.connect(self.path)
+            self._connect()
             greeting = self.recv()
             if greeting.get("v") != 1 or greeting.get("c") != 1:
                 raise ValueError("unsupported_greeting")

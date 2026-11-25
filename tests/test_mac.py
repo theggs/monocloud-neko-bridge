@@ -248,6 +248,37 @@ class MacSocketTests(unittest.TestCase):
             with self.assertRaises(ValueError):c.request(2)
             with self.assertRaises(ValueError):c.request(14,{"switch":False})
 
+    def test_default_socket_path_works_with_current_and_legacy_mono_proxy(self):
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory(dir="/tmp") as directory:
+            home = Path(directory)
+            current = home / "Library/Caches/MonoProxy/Engine/db.connect"
+            legacy = home / "MonoProxy/Tmp/db.connect"
+            current.parent.mkdir(parents=True)
+            legacy.parent.mkdir(parents=True)
+            current.symlink_to(self.path)
+            legacy.touch()
+
+            with patch.object(Path, "home", return_value=home):
+                with self.subTest(version="current"):
+                    with self.protocol.Client() as client:
+                        self.assertEqual(client.info["d"]["service_start_time"], 1700000000)
+
+                current.unlink()
+                legacy.unlink()
+                legacy.symlink_to(self.path)
+                with self.subTest(version="legacy"):
+                    with self.protocol.Client() as client:
+                        self.assertEqual(client.info["d"]["service_start_time"], 1700000000)
+
+                current.touch()
+                with self.subTest(version="unavailable current"):
+                    with self.assertRaises(OSError):
+                        with self.protocol.Client():
+                            self.fail("Connected to the legacy socket despite a current socket error")
+
     def test_collector_disconnects_and_recovers_with_final_counter(self):
         import time
         cache=self.m.FlowCache()

@@ -12,7 +12,7 @@
 - **macOS adapter**：订阅 MonoProxy 本地 socket，转换为 Agent 可读的连接快照，并短暂保留关闭记录。
 - **官方 Agent**：由上游 `install.sh` / `nekoagent` 安装与管理，建议版本 `agent-v1.4.8`；本仓库安装器只部署采集端，并打印可直接执行的官方安装命令。
 
-运行时只依赖 Python 标准库。建议的官方 Agent 版本为 `agent-v1.4.8`，接口核对基于 Master `v1.4.3`；升级前核对上游兼容要求。Mac IPC 已针对 MonoProxy `1.3.0` 验证，不是官方稳定 API。
+运行时只依赖 Python 标准库。建议的官方 Agent 版本为 `agent-v1.4.8`，接口核对基于 Master `v1.4.3`；升级前核对上游兼容要求。Mac IPC 已针对 MonoProxy `1.3.0` 和 `2.0.1` 验证，不是官方稳定 API。
 
 ## 开始使用
 

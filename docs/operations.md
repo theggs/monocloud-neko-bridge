@@ -80,7 +80,7 @@ nekoagent status backend-1   # Agent 状态，实例名以安装时为准
 
 ## 4. macOS 安装与服务
 
-要求：macOS arm64、持久可用的Python 3，以及正在运行的MonoProxy。默认socket为 `~/MonoProxy/Tmp/db.connect`，网关为 `http://127.0.0.1:19093`。
+要求：macOS arm64、持久可用的Python 3，以及正在运行的MonoProxy。采集器优先连接 MonoProxy 2.0.1 的 socket `~/Library/Caches/MonoProxy/Engine/db.connect`。该路径不存在时，使用 MonoProxy 1.3.0 的 `~/MonoProxy/Tmp/db.connect`。网关为 `http://127.0.0.1:19093`。
 
 使用实际中心地址替换占位地址：
 
